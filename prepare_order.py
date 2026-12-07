@@ -101,7 +101,10 @@ f.	Agregar productos: Utilizar la instancia la clase 'Order', del paso c y llama
 
 
 """
-#Write your code here
+from pathlib import Path
+from users import Cashier, Customer
+from products import Hamburger, Soda, Drink, HappyMeal
+from orders import Order
 from users import *
 
     
