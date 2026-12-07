@@ -105,7 +105,8 @@ from pathlib import Path
 from users import Cashier, Customer
 from products import Hamburger, Soda, Drink, HappyMeal
 from orders import Order
-from users import *
+from util.file_manager import CSVFileManager
+from util.converter import (CashierConverter,CustomerConverter,ProductConverter)
 
     
 class PrepareOrder:
