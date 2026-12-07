@@ -106,6 +106,142 @@ from users import *
 
     
 class PrepareOrder:
- #Write your code here
- pass
+    def __init__(self):
+
+        self.data_path = Path(__file__).resolve().parent / "data"
+
+        # Crear conversores
+        self.cashierConverter = CashierConverter()
+        self.customerConverter = CustomerConverter()
+        self.productConverter = ProductConverter()
+
+        # Leer los archivos CSV
+        self.cashiersData = CSVFileManager(self.data_path / "cashiers.csv").read()
+        self.customersData = CSVFileManager(self.data_path / "customers.csv").read()
+        self.drinksData = CSVFileManager(self.data_path / "drinks.csv").read()
+        self.sodasData = CSVFileManager(self.data_path / "sodas.csv").read()
+        self.hamburgersData = CSVFileManager(self.data_path / "hamburgers.csv").read()
+        self.happyMealsData = CSVFileManager(self.data_path / "happyMeal.csv").read()
+
+        # Convertir los CSV en objetos
+        self.cashiers = self.cashierConverter.convert(self.cashiersData)     
+        self.customers = self.customerConverter.convert(self.customersData)
+        self.drinks = self.productConverter.convert(self.drinksData, Drink)
+        self.sodas = self.productConverter.convert(self.sodasData, Soda)
+        self.hamburgers = self.productConverter.convert(self.hamburgersData, Hamburger)
+        self.happyMeals = self.productConverter.convert(self.happyMealsData, HappyMeal)
+
+        # Reunir todos los productos en una lista
+        self.products = (self.drinks + self.sodas + self.hamburgers + self.happyMeals)
+
+    # Buscar cajero por DNI
+    def findCashier(self, dni: str):
+        for cashier in self.cashiers:
+            if cashier.dni == str(dni):
+                return cashier
+        return None
+
+    # Buscar cliente por DNI
+    def findCustomer(self, dni: str):
+        for customer in self.customers:
+            if customer.dni == str(dni):
+                return customer
+        return None
+
+    # Mostrar cajeros
+    def showCashiers(self):
+        print("\n--- AVAILABLE CASHIERS ---")
+        self.cashierConverter.print(self.cashiers)
+
+    # Mostrar clientes
+    def showCustomers(self):
+        print("\n--- AVAILABLE CUSTOMERS ---")
+        self.customerConverter.print(self.customers)
+
+    # Mostrar productos
+    def showProducts(self):
+        print("\n--- AVAILABLE PRODUCTS ---")
+        self.productConverter.print(self.products)
+
+    # Crear un nuevo pedido
+    def prepareOrder(self):
+        print("\n========== NEW ORDER ==========")
+        # Buscar cajero
+        self.showCashiers()
+        while True:
+            dniCashier = input("\nEnter cashier DNI: ").strip()
+            cashier = self.findCashier(dniCashier)
+            if cashier is not None:
+                break
+            print("Cashier not found. Try again.")
+
+        # Buscar cliente
+        self.showCustomers()
+        while True:
+            dniCustomer = input("\nEnter customer DNI: ").strip()
+            customer = self.findCustomer(dniCustomer)
+            if customer is not None:
+                break
+            print("Customer not found. Try again.")
+
+        # Inicializar pedido
+        order = Order(cashier, customer)
+
+        # Mostrar catálogo
+        self.showProducts()
+        print("\nEnter product ID to add a product.")
+        print("Type FINISH to complete the order.")
+
+        # Seleccionar productos
+        while True:
+            productId = input("\nProduct ID: ").strip()
+            if productId.upper() == "FINISH":
+                break
+            selectedProduct = None
+            for product in self.products:
+                if product.id == productId:
+                    selectedProduct = product
+                    break
+            if selectedProduct is None:
+                print("Product not found. Try again.")
+            else:
+                order.add(selectedProduct)
+                print(f"{selectedProduct.name} added successfully.")
+
+        # Mostrar pedido
+        if not order.products:
+            print("\nNo products were selected.")
+        else:
+            print("\n========== ORDER SUMMARY ==========")
+            order.show()
+
+    # Menú principal
+    def run(self):
+        while True:
+            print("\n========== FAST FOOD SYSTEM ==========")
+            print("1. Show cashiers")
+            print("2. Show customers")
+            print("3. Show products")
+            print("4. Prepare a new order")
+            print("5. Exit")
+            option = input("\nSelect an option: ").strip()
+
+            if option == "1":
+                self.showCashiers()
+            elif option == "2":
+                self.showCustomers()
+            elif option == "3":
+                self.showProducts()
+            elif option == "4":
+                self.prepareOrder()
+            elif option == "5":
+                print("\nThank you for using the system!")
+                break
+            else:
+                print("\nInvalid option. Select between 1 and 5.")
+
+if __name__ == "__main__":
+    application = PrepareOrder()
+    application.run()
+
 
