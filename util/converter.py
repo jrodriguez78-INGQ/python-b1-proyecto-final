@@ -23,7 +23,7 @@ class CustomerConverter(Converter):
       customers = []
       for _, row in dataFrame.iterrows():
           customer = Customer(str(row["dni"]),str(row["name"]),int(row["age"]),str(row["email"]),str(row["postalcode"]))
-            customers.append(customer)
+          customers.append(customer)
       return customers
 
 class ProductConverter(Converter):
