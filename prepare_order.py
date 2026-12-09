@@ -108,18 +108,18 @@ from orders import Order
 from util.file_manager import CSVFileManager
 from util.converter import (CashierConverter,CustomerConverter,ProductConverter)
 
-    
+# Clase principal para gestionar los pedidos    
 class PrepareOrder:
     def __init__(self):
 
         self.data_path = Path(__file__).resolve().parent / "data"
 
-        # Crear conversores
+        # Creo conversores
         self.cashierConverter = CashierConverter()
         self.customerConverter = CustomerConverter()
         self.productConverter = ProductConverter()
 
-        # Leer los archivos CSV
+        # Leo los archivos CSV
         self.cashiersData = CSVFileManager(self.data_path / "cashiers.csv").read()
         self.customersData = CSVFileManager(self.data_path / "customers.csv").read()
         self.drinksData = CSVFileManager(self.data_path / "drinks.csv").read()
@@ -127,7 +127,7 @@ class PrepareOrder:
         self.hamburgersData = CSVFileManager(self.data_path / "hamburgers.csv").read()
         self.happyMealsData = CSVFileManager(self.data_path / "happyMeal.csv").read()
 
-        # Convertir los CSV en objetos
+        # Convierto los CSV en objetos
         self.cashiers = self.cashierConverter.convert(self.cashiersData)     
         self.customers = self.customerConverter.convert(self.customersData)
         self.drinks = self.productConverter.convert(self.drinksData, Drink)
@@ -135,39 +135,39 @@ class PrepareOrder:
         self.hamburgers = self.productConverter.convert(self.hamburgersData, Hamburger)
         self.happyMeals = self.productConverter.convert(self.happyMealsData, HappyMeal)
 
-        # Reunir todos los productos en una lista
+        # Reuno los productos en una lista
         self.products = (self.drinks + self.sodas + self.hamburgers + self.happyMeals)
 
-    # Buscar cajero por DNI
+    # Busco al cajero por DNI
     def findCashier(self, dni: str):
         for cashier in self.cashiers:
             if cashier.dni == str(dni):
                 return cashier
         return None
 
-    # Buscar cliente por DNI
+    # Busco al cliente por DNI
     def findCustomer(self, dni: str):
         for customer in self.customers:
             if customer.dni == str(dni):
                 return customer
         return None
 
-    # Mostrar cajeros
+    # Muestro cajeros
     def showCashiers(self):
         print("\n--- AVAILABLE CASHIERS ---")
         self.cashierConverter.print(self.cashiers)
 
-    # Mostrar clientes
+    # Muestro clientes
     def showCustomers(self):
         print("\n--- AVAILABLE CUSTOMERS ---")
         self.customerConverter.print(self.customers)
 
-    # Mostrar productos
+    # Muestro productos
     def showProducts(self):
         print("\n--- AVAILABLE PRODUCTS ---")
         self.productConverter.print(self.products)
 
-    # Crear un nuevo pedido
+    # Creación de un nuevo pedido
     def prepareOrder(self):
         print("\n========== NEW ORDER ==========")
         # Buscar cajero
@@ -179,7 +179,7 @@ class PrepareOrder:
                 break
             print("Cashier not found. Try again.")
 
-        # Buscar cliente
+        # Busco al cliente
         self.showCustomers()
         while True:
             dniCustomer = input("\nEnter customer DNI: ").strip()
@@ -188,15 +188,15 @@ class PrepareOrder:
                 break
             print("Customer not found. Try again.")
 
-        # Inicializar pedido
+        # Gestión del pedido
         order = Order(cashier, customer)
 
-        # Mostrar catálogo
+        # Muestro la carta
         self.showProducts()
         print("\nEnter product ID to add a product.")
         print("Type FINISH to complete the order.")
 
-        # Seleccionar productos
+        # Selección de los productos
         while True:
             productId = input("\nProduct ID: ").strip()
             if productId.upper() == "FINISH":
@@ -212,7 +212,7 @@ class PrepareOrder:
                 order.add(selectedProduct)
                 print(f"{selectedProduct.name} added successfully.")
 
-        # Mostrar pedido
+        # Muestro el pedido
         if not order.products:
             print("\nNo products were selected.")
         else:
