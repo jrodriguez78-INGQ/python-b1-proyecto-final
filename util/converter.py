@@ -12,7 +12,7 @@ class Converter(ABC):
         for item in objects:
             print(item.describe())
 
-
+# Convierto las tablas en objetos de tipo cajero
 class CashierConverter(Converter):
     def convert(self, dataFrame):
         cashiers = []
@@ -20,7 +20,7 @@ class CashierConverter(Converter):
             cashier = Cashier(str(row["dni"]),str(row["name"]),int(row["age"]),str(row["timetable"]),float(row["salary"]))
             cashiers.append(cashier)
         return cashiers
-      
+# Convierto las tablas en objetos de tipo cliente      
 class CustomerConverter(Converter):
     def convert(self, dataFrame):
         customers = []
@@ -28,13 +28,12 @@ class CustomerConverter(Converter):
             customer = Customer(str(row["dni"]),str(row["name"]),int(row["age"]),str(row["email"]),str(row["postalcode"]))
             customers.append(customer)
         return customers
-
-
+# Convierte las tablas en objetos de tipo producto
 class ProductConverter(Converter):
     def convert(self, dataFrame, *args):
         if not args:
             raise ValueError("You must specify a product class")
-
+        # Compruebo que se indique una clase de producto
         productClass = args[0]
         products = []
 
